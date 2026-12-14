@@ -144,10 +144,9 @@ const matrix_items: Matrix = matrix_items_json;
 const route = useRoute();
 
 const getarch = () => {
-  const arch =
-    typeof route.params.arch !== "string"
-      ? route.params.arch[0]
-      : route.params.arch;
+  const arch = Array.isArray(route.params.arch)
+    ? route.params.arch[0]
+    : route.params.arch;
   if (!arch) return matrix_items.riscv64;
   else return matrix_items[arch];
 };
