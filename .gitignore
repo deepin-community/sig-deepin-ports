@@ -13,6 +13,10 @@ node_modules
 logs
 *.log
 
+# Python
+__pycache__/
+*.pyc
+
 # Misc
 .DS_Store
 .fleet

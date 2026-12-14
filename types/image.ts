@@ -2,6 +2,7 @@ type ImageInfo = {
   type: string;
   size: string;
   device: string;
+  arch: string;
   date: string;
   link: string;
   tags?: string[];
