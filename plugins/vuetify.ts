@@ -3,6 +3,7 @@ import "@mdi/font/css/materialdesignicons.css";
 
 import { md3 } from "vuetify/blueprints";
 import { createVuetify } from "vuetify";
+import { en, zhHans } from "vuetify/locale";
 
 const deepinTheme = {
   dark: false,
@@ -15,6 +16,11 @@ export default defineNuxtPlugin((app) => {
   const vuetify = createVuetify({
     ssr: true,
     blueprint: md3,
+    locale: {
+      locale: "zhHans",
+      fallback: "en",
+      messages: { zhHans, en },
+    },
     theme: {
       defaultTheme: "deepinTheme",
       themes: {

@@ -1,43 +1,28 @@
 <template>
-  <v-fab
-    v-if="!showtoc"
-    class="hidden-lg-and-up"
-    icon="mdi-list-box-outline"
-    position="sticky"
-    app
-    appear
-    location="bottom left"
-    variant="outlined"
-    @click="showtoc = true"
-  />
-  <v-navigation-drawer v-model="showtoc" class="hidden-lg-and-up" temporary>
-    <v-list-item title="# 目录" />
-    <v-list
-      density="compact"
-      :items="toc.links"
-      item-title="text"
-      item-value="id"
-      nav
-      :opened="toc.links.map((x) => x.id)"
-      open-strategy="multiple"
-      @click:select="goto"
+  <div class="hidden-lg-and-up">
+    <v-fab
+      v-if="!showtoc"
+      icon="mdi-list-box-outline"
+      position="sticky"
+      app
+      appear
+      location="bottom left"
+      variant="outlined"
+      aria-label="打开目录"
+      @click="showtoc = true"
     />
-  </v-navigation-drawer>
+    <v-navigation-drawer v-model="showtoc" temporary aria-label="文章目录">
+      <v-list-item title="目录" prepend-icon="mdi-format-list-bulleted" />
+      <v-divider />
+      <TocList :toc="toc" @select="showtoc = false" />
+    </v-navigation-drawer>
+  </div>
 </template>
 
-<script setup>
-import { useGoTo } from "vuetify";
-
+<script setup lang="ts">
 defineProps({
   toc: { type: Object, required: true },
 });
-
-const navto = useGoTo();
-
-const goto = (it) => {
-  navto(`#${it.id}`);
-  showtoc.value = false;
-};
 
 const showtoc = ref(false);
 </script>

@@ -5,20 +5,35 @@ const route = useRoute();
 definePageMeta({ title: "博客文章" });
 
 const { params } = route;
+const collection = "blogs" as const;
 
 const { data: article, error } = await useAsyncData(
   `blog-post-${params.blog}`,
-  () => queryCollection("blogs").path(route.path).first(),
+  () => queryCollection(collection).path(route.path).first(),
 );
 
-if (error.value)
-  throw showError({
-    statusCode: error.value.status || 404,
-    statusMessage: error.value.name,
-    data: error.value.toString(),
+if (error.value || !article.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "博客文章不存在",
+    fatal: true,
   });
+}
 
-const data = article.value!;
+const { data: surroundings } = await useAsyncData(
+  `blog-surroundings-${params.blog}`,
+  () =>
+    queryCollectionItemSurroundings(collection, route.path, {
+      before: 1,
+      after: 1,
+      fields: ["title", "path", "description"],
+    }),
+);
+
+const prev = computed(() => surroundings.value?.[0] || null);
+const next = computed(() => surroundings.value?.[1] || null);
+
+const data = article.value;
 
 useSeoMeta({
   title: data.title || "博客文章",
@@ -38,7 +53,7 @@ useSchemaOrg([
 </script>
 
 <template>
-  <ArticleRenderer :article="article || {}" />
+  <ArticleRenderer :article="article" :prev="prev" :next="next" />
 </template>
 
 <style lang="scss">
@@ -48,18 +63,5 @@ useSchemaOrg([
   margin-inline-start: 0px;
   margin-inline-end: 0px;
   /* padding: revert; */
-}
-
-.mdshow {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5 {
-    a,
-    a::before {
-      all: unset !important;
-    }
-  }
 }
 </style>

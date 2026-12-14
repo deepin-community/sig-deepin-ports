@@ -2,7 +2,11 @@
 const testdocs = (
   await useAsyncData(
     "docs-test",
-    async () => await queryCollection("testdocs").order("date", "DESC").all(),
+    async () =>
+      await queryCollection("testdocs")
+        .select("title", "path", "description", "date", "author", "tags")
+        .order("date", "DESC")
+        .all(),
   )
 ).data;
 
@@ -10,7 +14,10 @@ const installdocs = (
   await useAsyncData(
     "docs-install",
     async () =>
-      await queryCollection("installdocs").order("date", "DESC").all(),
+      await queryCollection("installdocs")
+        .select("title", "path", "description", "date", "author", "tags")
+        .order("date", "DESC")
+        .all(),
   )
 ).data;
 
@@ -18,7 +25,8 @@ const siteUrl = useSiteUrl();
 
 useSeoMeta({
   title: "文档列表",
-  description: "",
+  description:
+    "deepin-ports SIG 的安装指南与镜像测试报告，按发布时间排序，支持 RSS 订阅。",
 });
 definePageMeta({ title: "文档列表" });
 </script>

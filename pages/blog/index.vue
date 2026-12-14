@@ -1,36 +1,68 @@
 <script lang="ts" setup>
+const route = useRoute();
+const router = useRouter();
+
 const { data } = await useAsyncData("blogs", () =>
-  queryCollection("blogs").order("date", "DESC").all(),
+  queryCollection("blogs")
+    .select("title", "path", "description", "date", "author", "tags")
+    .order("date", "DESC")
+    .all(),
 );
 
 const siteUrl = useSiteUrl();
-const elementPerPage = ref(8);
-const pageNumber = ref(1);
+const elementPerPage = 8;
 
-const formattedData = computed(() => {
-  return data.value || [];
-});
+const pageFromQuery = (value: unknown) => {
+  const parsed = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+};
+
+const pageNumber = ref(pageFromQuery(route.query.page));
+
+const formattedData = computed(() => data.value || []);
+
+const totalPage = computed(() =>
+  Math.max(1, Math.ceil(formattedData.value.length / elementPerPage)),
+);
 
 const paginatedData = computed(() => {
-  return (
-    formattedData.value.filter((data, idx) => {
-      const startInd = (pageNumber.value - 1) * elementPerPage.value;
-      const endInd = pageNumber.value * elementPerPage.value - 1;
-
-      if (idx >= startInd && idx <= endInd) return true;
-      else return false;
-    }) || []
-  );
+  const page = Math.min(pageNumber.value, totalPage.value);
+  const start = (page - 1) * elementPerPage;
+  return formattedData.value.slice(start, start + elementPerPage);
 });
 
-const totalPage = computed(() => {
-  const ttlContent = formattedData.value.length || 0;
-  const totalPage = Math.ceil(ttlContent / elementPerPage.value);
-  return totalPage;
+const updatePage = (page: number) => {
+  if (page === pageNumber.value) return;
+
+  pageNumber.value = page;
+  void router.push({
+    query: {
+      ...route.query,
+      page: page === 1 ? undefined : String(page),
+    },
+  });
+
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};
+
+watch(
+  () => route.query.page,
+  (value) => {
+    pageNumber.value = pageFromQuery(value);
+  },
+);
+
+onMounted(() => {
+  if (pageNumber.value > totalPage.value) {
+    updatePage(totalPage.value);
+  }
 });
 
 useSeoMeta({
-  title: "博客",
+  title: () =>
+    pageNumber.value > 1 ? `博客（第 ${pageNumber.value} 页）` : "博客",
   description: "deepin-ports SIG 的博客和文档，均支持 RSS 订阅，欢迎使用！",
 });
 definePageMeta({ title: "博客" });
@@ -65,13 +97,19 @@ definePageMeta({ title: "博客" });
       text="等您来写"
       icon="mdi-book-open-variant"
     />
-    <div class="d-flex flex-column align-center">
+    <div v-else class="d-flex flex-column align-center">
       <blog-item v-for="post in paginatedData" :key="post.title" :post="post" />
-      <v-pagination
-        v-model="pageNumber"
-        :length="totalPage"
-        :total-visible="5"
-      />
+      <div class="d-flex flex-column align-center mt-4">
+        <v-pagination
+          :model-value="pageNumber"
+          :length="totalPage"
+          :total-visible="5"
+          @update:model-value="updatePage"
+        />
+        <span class="text-caption text-medium-emphasis mt-2">
+          第 {{ pageNumber }} / {{ totalPage }} 页
+        </span>
+      </div>
     </div>
   </v-container>
 </template>

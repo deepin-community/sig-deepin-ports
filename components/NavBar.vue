@@ -7,7 +7,7 @@
       <b class="text-primary">deepin-ports SIG</b>
       <span class="hidden-sm-and-down">
         |
-        {{ route.meta.title || route.name || "Error" }}
+        {{ route.meta.title || route.name || "页面" }}
       </span>
     </v-app-bar-title>
     <v-spacer />
