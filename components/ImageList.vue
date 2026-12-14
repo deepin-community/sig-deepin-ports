@@ -27,16 +27,10 @@
         />
       </div>
 
-      <div class="d-flex flex-wrap align-center ga-2 mt-3 mb-2 text-caption">
-        <v-chip v-if="deviceFilter" size="small" closable @click:close="clearDeviceFilter">
+      <div v-if="deviceFilter" class="d-flex flex-wrap align-center ga-2 mt-3 mb-2 text-caption">
+        <v-chip size="small" closable @click:close="clearDeviceFilter">
           设备：{{ deviceDescription(deviceFilter) }}
         </v-chip>
-        <span class="text-medium-emphasis">
-          共 {{ visibleItems.length }} 个镜像 · {{ groups.length }} 个设备
-        </span>
-        <span v-if="updatedAt" class="text-medium-emphasis">
-          · 数据获取于 {{ formatDateTime(updatedAt) }}
-        </span>
       </div>
     </v-card-text>
 
@@ -86,20 +80,21 @@
                   过时
                 </v-chip>
                 <span class="text-caption text-medium-emphasis">
-                  最新：{{ latestType(item.items) }} ·
-                  {{ formatImageDate(latestDate(item.items)) }}
+                  最新版本：{{ latestType(item.items) }}，{{
+                    formatImageDate(latestDate(item.items))
+                  }}
                 </span>
-                <v-btn
-                  size="x-small"
-                  variant="text"
+                <v-chip
+                  size="small"
                   color="primary"
+                  variant="tonal"
                   prepend-icon="mdi-download"
                   :href="latestLink(item.items)"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   下载最新版
-                </v-btn>
+                </v-chip>
                 <v-chip
                   v-if="hasInstallDoc(item.value)"
                   :to="`/docs/install/${item.value}`"
@@ -197,7 +192,7 @@
             <div class="d-flex flex-column align-start">
               <span>{{ group.description }}</span>
               <span class="text-caption text-medium-emphasis">
-                {{ group.items.length }} 个镜像 · 最新
+                {{ group.items.length }} 个镜像，最新
                 {{ formatImageDate(group.latest.date) }}
               </span>
             </div>
@@ -276,7 +271,6 @@ import type { ImageInfo, ImageLabelList } from "~/types/image";
 import {
   fileTypeFromName,
   fileNameFromUrl,
-  formatDateTime,
   formatFileSize,
   formatImageDate,
 } from "~/utils/format";
@@ -340,7 +334,6 @@ const props = defineProps<{
   loading: boolean;
   items: ImageInfo[];
   arch: string;
-  updatedAt?: Date | null;
 }>();
 
 const devices = computed<DeviceList>(() => devicelist[props.arch] ?? {});

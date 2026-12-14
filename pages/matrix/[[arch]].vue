@@ -8,12 +8,6 @@
     />
 
     <div class="d-flex flex-wrap align-center ga-3 mb-4">
-      <ArchSwitcher
-        :archs="matrixArchs"
-        :current="arch"
-        base-path="/matrix"
-      />
-      <v-spacer />
       <v-text-field
         v-model="query"
         label="筛选 SOC 或设备"
@@ -25,6 +19,7 @@
         clearable
         class="matrix-search"
       />
+      <v-spacer />
       <v-checkbox
         v-model="showDeprecated"
         label="显示过时"
@@ -151,12 +146,7 @@
                       :value="device.device"
                     >
                       <v-list-item-title>
-                        <NuxtLink
-                          :to="deviceLink(soc, device.device)"
-                          class="device-link"
-                        >
-                          {{ device.device }}
-                        </NuxtLink>
+                        {{ device.device }}
                         <v-chip
                           v-if="device.standalone"
                           class="ml-2"
@@ -176,29 +166,11 @@
                         >
                           指南
                         </v-btn>
-                        <v-icon size="small" class="ml-1">
-                          mdi-chevron-right
-                        </v-icon>
                       </template>
                     </v-list-item>
                   </v-list-group>
                 </v-list>
               </v-card-text>
-              <v-card-actions v-if="soc.devices.length">
-                <v-btn
-                  :to="socLink(soc)"
-                  size="small"
-                  variant="text"
-                  color="primary"
-                  prepend-icon="mdi-download"
-                >
-                  查看镜像
-                </v-btn>
-                <v-spacer />
-                <span class="text-caption text-medium-emphasis">
-                  {{ soc.devices.length }} 款设备
-                </span>
-              </v-card-actions>
             </v-card>
           </v-col>
         </template>
@@ -209,14 +181,9 @@
 
 <script setup lang="ts">
 import type { Matrix, MatrixCore, MatrixSoC } from "@/types/matrix";
-import {
-  ARCH_LABELS,
-  SUPPORTED_ARCHS,
-  isSupportedArch,
-} from "~/utils/arch";
+import { ARCH_LABELS, isSupportedArch } from "~/utils/arch";
 
 import matrix_items_json from "@/assets/matrix.json";
-import { matrixDeviceHref, matrixSocHref } from "~/utils/device-links";
 
 const matrix_items: Matrix = matrix_items_json;
 
@@ -241,10 +208,6 @@ const archLabel = computed(
   () => ARCH_LABELS[arch.value as keyof typeof ARCH_LABELS] || arch.value,
 );
 const cores = computed(() => matrix_items[arch.value] ?? []);
-
-const matrixArchs = computed(() =>
-  [...SUPPORTED_ARCHS].filter((item) => matrix_items[item]?.length),
-);
 
 const { data: installdocs } = await useAsyncData(
   "matrix-install-docs",
@@ -309,11 +272,6 @@ const visibleDevices = computed(() =>
   ),
 );
 
-const deviceLink = (soc: MatrixSoC, device: string) =>
-  matrixDeviceHref(arch.value, soc.soc, device);
-
-const socLink = (soc: MatrixSoC) => matrixSocHref(arch.value, soc.soc);
-
 const hasInstallDoc = (device: string) => installDocSlugs.value.has(device);
 
 useSeoMeta({
@@ -331,18 +289,5 @@ definePageMeta({ title: "设备支持矩阵" });
 .matrix-search {
   width: 100%;
   max-width: 320px;
-}
-
-.device-link {
-  color: rgb(var(--v-theme-primary));
-  text-decoration: none;
-}
-
-.device-link::before {
-  content: none !important;
-}
-
-.device-link:hover {
-  text-decoration: underline;
 }
 </style>

@@ -1,15 +1,6 @@
 <template>
   <v-container class="my-6">
-    <div class="d-flex flex-wrap align-center ga-3 mb-4">
-      <ArchSwitcher
-        :archs="archs"
-        :current="arch"
-        base-path="/images"
-      />
-      <v-spacer />
-      <span v-if="items.length" class="text-caption text-medium-emphasis">
-        {{ items.length }} 个镜像 · {{ deviceCount }} 个设备
-      </span>
+    <div class="d-flex justify-end mb-4">
       <v-btn
         variant="text"
         size="small"
@@ -92,7 +83,6 @@
       :loading="loading"
       :items="items"
       :arch="arch"
-      :updated-at="updatedAt"
     />
   </v-container>
 </template>
@@ -101,11 +91,7 @@
 import { ref } from "vue";
 import type { ImageInfo } from "~/types/image";
 import { fetchimglist } from "~/utils/fetch";
-import {
-  ARCH_LABELS,
-  SUPPORTED_ARCHS,
-  isSupportedArch,
-} from "~/utils/arch";
+import { ARCH_LABELS, isSupportedArch } from "~/utils/arch";
 
 const { params } = useRoute();
 
@@ -121,16 +107,10 @@ if (!isSupportedArch(rawArch)) {
 
 const arch = rawArch;
 const archLabel = ARCH_LABELS[arch];
-const archs = [...SUPPORTED_ARCHS];
 
 const items: Ref<ImageInfo[]> = ref([]);
 const loading = ref(true);
 const error = ref("");
-const updatedAt = ref<Date | null>(null);
-
-const deviceCount = computed(
-  () => new Set(items.value.map((item) => item.device)).size,
-);
 
 const fetchImages = async () => {
   loading.value = true;
@@ -139,7 +119,6 @@ const fetchImages = async () => {
 
   try {
     items.value = await fetchimglist(arch);
-    updatedAt.value = new Date();
   } catch (e) {
     error.value =
       e instanceof Error ? e.message : "镜像列表加载失败，请稍后重试。";

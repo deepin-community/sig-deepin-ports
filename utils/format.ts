@@ -37,24 +37,6 @@ export const formatFileSize = (value: string | number): string => {
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
 };
 
-/** Format a Date for "fetched at" captions. */
-export const formatDateTime = (value: Date | string | null | undefined): string => {
-  if (!value) return "—";
-
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-
-  return new Intl.DateTimeFormat("zh-CN", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Shanghai",
-  }).format(date);
-};
-
 export const fileNameFromUrl = (url: string | null | undefined): string => {
   if (!url) return "";
 

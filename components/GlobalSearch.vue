@@ -99,7 +99,7 @@
       </v-card-text>
       <v-divider />
       <v-card-actions class="justify-space-between text-caption text-medium-emphasis px-4">
-        <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+        <span>↑↓ 选择，Enter 打开，Esc 关闭</span>
         <span>Ctrl/Cmd + K 打开搜索</span>
       </v-card-actions>
     </v-card>
@@ -110,7 +110,6 @@
 import matrixJson from "~/assets/matrix.json";
 import type { Matrix } from "~/types/matrix";
 import { ARCH_LABELS } from "~/utils/arch";
-import { matrixDeviceHref } from "~/utils/device-links";
 
 type ContentSearchResult = {
   id: string;
@@ -192,9 +191,9 @@ const deviceResults = computed<SearchItem[]>(() => {
           }
 
           matches.push({
-            id: matrixDeviceHref(arch, soc.soc, device.device),
+            id: `/matrix/${arch}`,
             title: device.device,
-            description: `${ARCH_LABELS[arch as keyof typeof ARCH_LABELS] || arch} · ${soc.soc} · ${core.core} 系列`,
+            description: `${ARCH_LABELS[arch as keyof typeof ARCH_LABELS] || arch}，${soc.soc}，${core.core} 系列`,
             collection: "matrix",
           });
         }
