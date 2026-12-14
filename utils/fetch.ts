@@ -4,10 +4,29 @@ import type { ImageInfo } from "~/types/image";
 const dataurl =
   "https://deepin-ports-image-list.nia.workers.dev/";
 
-const fetchimglist = async (arch: string = "x86_64") => {
-  const response = await fetch(dataurl);
+const fetchimglist = async (arch: string = "riscv64") => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+
+  let response: Response;
+  try {
+    response = await fetch(dataurl, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("镜像索引请求超时，请检查网络后重试。", {
+        cause: error,
+      });
+    }
+    throw new Error("无法获取镜像索引，请检查网络后重试。", { cause: error });
+  } finally {
+    clearTimeout(timeout);
+  }
+
   if (!response.ok) {
-    throw new Error(`failed to fetch image index: ${response.status}`);
+    throw new Error(`镜像索引请求失败（HTTP ${response.status}）。`);
   }
 
   const all: ImageInfo[] = await response.json();

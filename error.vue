@@ -4,20 +4,16 @@
     <v-main>
       <v-container class="main-content my-6">
         <div class="d-flex flex-column align-center">
-          <v-empty-state icon="$error">
-            <template #media>
-              <v-icon color="surface-variant" />
-            </template>
-
+          <v-empty-state icon="mdi-alert-circle-outline">
             <template #headline>
               <div class="text-h4">
-                {{ error.status }}
+                {{ error.statusCode || 500 }}
               </div>
             </template>
 
             <template #title>
               <div class="text-h6">
-                {{ error.statusText }}
+                {{ statusMessage }}
               </div>
             </template>
 
@@ -27,7 +23,10 @@
               </div>
             </template>
             <template #actions>
-              <v-btn class="mt-8" variant="outlined" to="/">Back to Home</v-btn>
+              <div class="d-flex flex-wrap justify-center ga-2 mt-8">
+                <v-btn variant="outlined" to="/">返回主页</v-btn>
+                <v-btn variant="text" to="/docs">查看文档</v-btn>
+              </div>
             </template>
           </v-empty-state>
         </div>
@@ -45,7 +44,7 @@ useSeoMeta({
   title: "错误页",
 });
 
-defineProps({
+const props = defineProps({
   error: {
     type: Object as () => NuxtError,
     default: () => ({
@@ -53,6 +52,12 @@ defineProps({
       statusMessage: "Internal Server Error",
     }),
   },
+});
+
+const statusMessage = computed(() => {
+  if (props.error.statusCode === 404) return "页面不存在";
+  if (props.error.statusCode === 500) return "服务器错误";
+  return props.error.statusMessage || "发生未知错误";
 });
 </script>
 

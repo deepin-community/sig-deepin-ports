@@ -1,7 +1,10 @@
 import type { NitroCtx, Feed } from "nuxt-module-feed";
 import { createEvent } from "h3";
 
-const BASE_URL = "https://deepin-community.github.io/sig-deepin-ports";
+const BASE_URL = (
+  process.env.PUBLIC_WEB_URL ||
+  "https://deepin-community.github.io/sig-deepin-ports"
+).replace(/\/+$/, "");
 
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook("feed:generate", async ({ feed, options }: NitroCtx) => {
@@ -40,7 +43,11 @@ const options_base = {
 };
 
 export async function generateFeed(feed: Feed, feedtype: string) {
-  const options = options_base;
+  const options = {
+    ...options_base,
+    feedLinks: { atom: "" },
+    author: { ...options_base.author },
+  };
   let prefix = "";
   switch (feedtype) {
     case "blogs": {
@@ -50,7 +57,7 @@ export async function generateFeed(feed: Feed, feedtype: string) {
     }
     case "testdocs": {
       prefix = "docs";
-      options.description = "deepin-ports Install Docs RSS feed";
+      options.description = "deepin-ports Test Docs RSS feed";
       options.id = `${BASE_URL}/docs`;
       options.link = `${BASE_URL}/docs`;
       options.feedLinks.atom = `${BASE_URL}/feed.testdocs.xml`;
@@ -58,7 +65,7 @@ export async function generateFeed(feed: Feed, feedtype: string) {
     }
     case "installdocs": {
       prefix = "docs";
-      options.description = "deepin-ports Test Docs RSS feed";
+      options.description = "deepin-ports Install Docs RSS feed";
       options.id = `${BASE_URL}/docs`;
       options.link = `${BASE_URL}/docs`;
       options.feedLinks.atom = `${BASE_URL}/feed.installdocs.xml`;

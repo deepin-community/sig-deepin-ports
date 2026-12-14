@@ -14,24 +14,23 @@
         label="显示定制镜像"
       />
     </v-card-actions>
-    <v-data-table
-      :key="Number(show_deprecated) + 2 * Number(show_customized)"
-      :headers="headers"
-      :items="items"
-      :items-per-page="-1"
-      :group-by="groupby"
-      :sort-by="sortby"
-      :loading="loading"
-      hide-default-footer
-    >
+    <div class="image-table-scroll">
+      <v-data-table
+        :key="Number(show_deprecated) + 2 * Number(show_customized)"
+        :headers="headers"
+        :items="items"
+        :items-per-page="-1"
+        :group-by="groupby"
+        :sort-by="sortby"
+        :loading="loading"
+        hide-default-footer
+      >
       <template #group-header="{ item, columns, toggleGroup, isGroupOpen }">
         <tr
           v-if="
-            (!devicelist[props.arch][item.value]?.replacedby ||
-              show_deprecated) &&
-            (!devicelist[props.arch][item.value]?.modified ||
-              show_customized) &&
-            !devicelist[props.arch][item.value]?.hidden
+            (!devices[item.value]?.replacedby || show_deprecated) &&
+            (!devices[item.value]?.modified || show_customized) &&
+            !devices[item.value]?.hidden
           "
         >
           <td :colspan="columns.length" @click="toggleGroup(item)">
@@ -41,21 +40,21 @@
               variant="text"
             />
             {{
-              Object.keys(devicelist[props.arch]).includes(item.value)
-                ? devicelist[props.arch][item.value].desc
+              Object.keys(devices).includes(item.value)
+                ? devices[item.value].desc
                 : item.value
             }}
             <v-chip size="small" color="primary" class="ml-2">
               {{ item.items.length }}
             </v-chip>
             <v-chip
-              v-if="devicelist[props.arch][item.value]?.modified"
+              v-if="devices[item.value]?.modified"
               size="small"
               class="ml-2"
               >厂商定制</v-chip
             >
             <v-chip
-              v-if="devicelist[props.arch][item.value]?.replacedby"
+              v-if="devices[item.value]?.replacedby"
               size="small"
               color="warning"
               class="ml-2"
@@ -156,14 +155,15 @@
           测试报告
         </v-btn>
       </template>
-    </v-data-table>
+      </v-data-table>
+    </div>
   </v-card>
 </template>
 
 <script setup lang="ts">
 import imagelabels_r from "~/assets/image-labels.json";
 import devicelist_r from "~/assets/devicelist.json";
-import type { DeviceListFull } from "~/types/devicelist";
+import type { DeviceList, DeviceListFull } from "~/types/devicelist";
 import type { SortItem } from "vuetify/lib/components/VDataTable/composables/sort.mjs";
 import type { ImageInfo, ImageLabelList } from "~/types/image";
 
@@ -208,4 +208,16 @@ const props = defineProps<{
   items: ImageInfo[];
   arch: string;
 }>();
+
+const devices = computed<DeviceList>(() => devicelist[props.arch] ?? {});
 </script>
+
+<style scoped>
+.image-table-scroll {
+  overflow-x: auto;
+}
+
+.image-table-scroll :deep(.v-data-table) {
+  min-width: 720px;
+}
+</style>

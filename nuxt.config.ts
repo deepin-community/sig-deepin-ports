@@ -1,4 +1,33 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+
+const siteUrl = (
+  process.env.PUBLIC_WEB_URL ||
+  "https://deepin-community.github.io/sig-deepin-ports"
+).replace(/\/+$/, "");
+
+// Nuxt Content routes are dynamic. The crawler only follows links rendered in
+// the initial HTML, so pages behind client-side pagination (blog) or paths
+// ending in a file extension (test reports) are missed. Enumerate the content
+// files explicitly so every article gets a static HTML file.
+const contentRoutes = (contentDir: string, routePrefix: string) => {
+  try {
+    return readdirSync(resolve(process.cwd(), contentDir), {
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+      .map((entry) => `${routePrefix}/${entry.name.slice(0, -3)}`);
+  } catch {
+    return [];
+  }
+};
+
+const contentPrerenderRoutes = [
+  ...contentRoutes("content/blog", "/blog"),
+  ...contentRoutes("content/docs/install", "/docs/install"),
+  ...contentRoutes("content/docs/test", "/docs/test"),
+];
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -11,6 +40,15 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       autoSubfolderIndex: false,
+      routes: [
+        ...contentPrerenderRoutes,
+        "/images/amd64",
+        "/images/arm64",
+        "/images/riscv64",
+        "/images/loong64",
+        "/matrix/arm64",
+        "/matrix/riscv64",
+      ],
     },
   },
 
@@ -40,9 +78,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      siteUrl:
-        process.env.PUBLIC_WEB_URL ||
-        "https://deepin-community.github.io/sig-deepin-ports",
+      siteUrl,
     },
   },
 
@@ -107,19 +143,19 @@ export default defineNuxtConfig({
           rel: "alternate",
           type: "application/atom+xml",
           title: "Blog",
-          href: "/feed.blog.xml",
+          href: `${siteUrl}/feed.blog.xml`,
         },
         {
           rel: "alternate",
           type: "application/atom+xml",
           title: "Install Docs",
-          href: "/feed.installdocs.xml",
+          href: `${siteUrl}/feed.installdocs.xml`,
         },
         {
           rel: "alternate",
           type: "application/atom+xml",
           title: "Test Reports",
-          href: "/feed.testdocs.xml",
+          href: `${siteUrl}/feed.testdocs.xml`,
         },
       ],
     },

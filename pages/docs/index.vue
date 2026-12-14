@@ -14,6 +14,8 @@ const installdocs = (
   )
 ).data;
 
+const siteUrl = useSiteUrl();
+
 useSeoMeta({
   title: "文档列表",
   description: "",
@@ -36,7 +38,7 @@ definePageMeta({ title: "文档列表" });
               text="订阅 RSS"
               variant="outlined"
               prepend-icon="mdi-rss"
-              href="https://deepin-community.github.io/sig-deepin-ports/feed.testdocs.xml"
+              :href="`${siteUrl}/feed.testdocs.xml`"
             />
           </v-card-title>
         </v-card>
@@ -67,7 +69,7 @@ definePageMeta({ title: "文档列表" });
               text="订阅 RSS"
               variant="outlined"
               prepend-icon="mdi-rss"
-              href="https://deepin-community.github.io/sig-deepin-ports/feed.installdocs.xml"
+              :href="`${siteUrl}/feed.installdocs.xml`"
             />
           </v-card-title>
         </v-card>

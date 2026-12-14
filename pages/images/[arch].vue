@@ -39,7 +39,38 @@
       带安装器的桌面镜像(<code>liveimage-desktop</code>)默认不创建用户，请自行通过图形界面安装器创建。root
       用户的默认密码为 <code>deepin</code>。
     </v-alert>
-    <ImageList :loading="loading" :items="items" :arch="arch || 'x86_64'" />
+    <v-alert
+      v-if="error"
+      title="镜像列表加载失败"
+      :text="error"
+      type="error"
+      variant="tonal"
+      class="mb-4"
+      rounded="lg"
+    >
+      <template #append>
+        <v-btn
+          color="error"
+          variant="text"
+          prepend-icon="mdi-refresh"
+          @click="fetchImages"
+        >
+          重试
+        </v-btn>
+      </template>
+    </v-alert>
+    <v-empty-state
+      v-if="!loading && !error && items.length === 0"
+      title="镜像不存在"
+      text="该架构下暂时不存在可下载的镜像。"
+      icon="mdi-database-off-outline"
+    />
+    <ImageList
+      v-else-if="!error"
+      :loading="loading"
+      :items="items"
+      :arch="arch"
+    />
   </v-container>
 </template>
 
@@ -47,28 +78,47 @@
 import { ref } from "vue";
 import type { ImageInfo } from "~/types/image";
 import { fetchimglist } from "~/utils/fetch";
+import { ARCH_LABELS, isSupportedArch } from "~/utils/arch";
+
 const { params } = useRoute();
 
-const arch = params.arch
-  ? typeof params.arch !== "string"
-    ? params.arch[0]
-    : params.arch
-  : undefined;
+const rawArch = Array.isArray(params.arch) ? params.arch[0] : params.arch;
+
+if (!isSupportedArch(rawArch)) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "镜像架构不存在",
+    fatal: true,
+  });
+}
+
+const arch = rawArch;
+const archLabel = ARCH_LABELS[arch];
 
 const items: Ref<ImageInfo[]> = ref([]);
-
 const loading = ref(true);
+const error = ref("");
 
 const fetchImages = async () => {
-  items.value = await fetchimglist(arch);
-  loading.value = false;
+  loading.value = true;
+  error.value = "";
+  items.value = [];
+
+  try {
+    items.value = await fetchimglist(arch);
+  } catch (e) {
+    error.value =
+      e instanceof Error ? e.message : "镜像列表加载失败，请稍后重试。";
+  } finally {
+    loading.value = false;
+  }
 };
 
-fetchImages();
+onMounted(fetchImages);
 
 useSeoMeta({
-  title: `镜像列表`,
-  description: `deepin-ports 镜像列表，提供各个架构的镜像。`,
+  title: `${archLabel} 镜像列表`,
+  description: `deepin-ports ${archLabel} 架构镜像列表，提供可下载的镜像。`,
 });
-definePageMeta({ title: `镜像列表` });
+definePageMeta({ title: "镜像列表" });
 </script>

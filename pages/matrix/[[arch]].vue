@@ -1,13 +1,20 @@
 <template>
   <v-container class="main-content">
     <title-card
-      :title="`deepin-ports 设备支持矩阵 (${route.params.arch || 'riscv64'})`"
+      :title="`deepin-ports 设备支持矩阵 (${archLabel})`"
       subtitle="所有已支持的设备列表"
       text="包含所有已支持的设备的详细信息的列表，方便查找。"
       icon="mdi-table"
     />
 
-    <template v-for="core in getarch()" :key="core.core">
+    <v-empty-state
+      v-if="cores.length === 0"
+      title="暂无支持数据"
+      :text="`该架构暂时不存在设备支持矩阵数据。`"
+      icon="mdi-table-off"
+    />
+
+    <template v-for="core in cores" :key="core.core">
       <v-card
         class="my-2"
         :title="core.core + ' 系列'"
@@ -136,6 +143,7 @@
 
 <script setup lang="ts">
 import type { Matrix } from "@/types/matrix";
+import { ARCH_LABELS, isSupportedArch } from "~/utils/arch";
 
 import matrix_items_json from "@/assets/matrix.json";
 
@@ -143,17 +151,29 @@ const matrix_items: Matrix = matrix_items_json;
 
 const route = useRoute();
 
-const getarch = () => {
-  const arch = Array.isArray(route.params.arch)
+const arch = computed(() => {
+  const value = Array.isArray(route.params.arch)
     ? route.params.arch[0]
     : route.params.arch;
-  if (!arch) return matrix_items.riscv64;
-  else return matrix_items[arch];
-};
+  return value || "riscv64";
+});
+
+if (!isSupportedArch(arch.value)) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "设备支持矩阵不存在",
+    fatal: true,
+  });
+}
+
+const archLabel = computed(
+  () => ARCH_LABELS[arch.value as keyof typeof ARCH_LABELS] || arch.value,
+);
+const cores = computed(() => matrix_items[arch.value] ?? []);
 
 useSeoMeta({
-  title: "设备支持矩阵",
-  description: "",
+  title: `设备支持矩阵 (${arch.value})`,
+  description: `deepin-ports ${arch.value} 架构设备支持矩阵。`,
 });
 definePageMeta({ title: "设备支持矩阵" });
 </script>

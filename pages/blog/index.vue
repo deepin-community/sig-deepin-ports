@@ -3,6 +3,7 @@ const { data } = await useAsyncData("blogs", () =>
   queryCollection("blogs").order("date", "DESC").all(),
 );
 
+const siteUrl = useSiteUrl();
 const elementPerPage = ref(8);
 const pageNumber = ref(1);
 
@@ -55,7 +56,7 @@ definePageMeta({ title: "博客" });
         text="订阅 RSS"
         variant="outlined"
         prepend-icon="mdi-rss"
-        href="https://deepin-community.github.io/sig-deepin-ports/feed.blog.xml"
+        :href="`${siteUrl}/feed.blog.xml`"
       />
     </v-alert>
     <v-empty-state

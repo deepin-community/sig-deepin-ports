@@ -9,4 +9,4 @@ type DeviceList = Record<string, DeviceInfo>;
 
 type DeviceListFull = Record<string, DeviceList>;
 
-export type { DeviceListFull };
+export type { DeviceList, DeviceListFull };
