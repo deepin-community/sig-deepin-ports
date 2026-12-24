@@ -1,0 +1,3 @@
+[submodule "deepin-ports-installer"]
+	path = deepin-ports-installer
+	url = https://github.com/deepin-community/deepin-ports-installer.git
