@@ -151,14 +151,28 @@ sudo dd if=deepin-rockchip-arm64-25-desktop-installer.root.ext4 of=/dev/sdX1 sta
 
 ### 通过 eMMC 设备启动
 
-首先执行之前的「进入刷写模式」的步骤，然后执行以下命令：
+首先执行之前的「进入刷写模式」的步骤，然后创建 GPT 分区表并写入镜像。
+
+新建一个 `parameter_gpt.txt` 文件，内容如下：
 
 ```
+CMDLINE: mtdparts=rk29xxnand:-@0x0040000(root)
+```
+
+该分区表仅包含一个名为 `root` 的分区，起始于 `0x40000` 扇区（128 MiB），并占满全部剩余空间，为 bootloader 留出空间。
+
+执行如下命令写入分区表与镜像：
+
+```
+# 写入 GPT 分区表
+sudo rkdeveloptool gpt parameter_gpt.txt
 # 写入 root 分区
-rkdeveloptool wl 0x40000 deepin-rockchip-arm64-25-desktop-installer.root.ext4
+sudo rkdeveloptool wl 0x40000 deepin-rockchip-arm64-25-desktop-installer.root.ext4
 # 重启
 sudo rkdeveloptool rd
 ```
+
+写入完成后可通过 `sudo rkdeveloptool ppt` 确认分区表已生效。
 
 ## 注意事项
 
